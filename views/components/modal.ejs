@@ -1,0 +1,23 @@
+<!-- modal.ejs - Modal (component) -->
+<%
+  const _id      = typeof id !== 'undefined' ? id : 'modal';
+  const _title   = typeof title !== 'undefined' ? title : '';
+  const _body    = typeof body !== 'undefined' ? body : '';
+  const _actions = typeof actions !== 'undefined' ? actions : '';
+  const _size    = typeof size !== 'undefined' ? size : 'md';
+-%>
+<div class="modal" id="<%= _id %>" data-modal-root="<%= _id %>" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="modal-dialog modal-<%= _size %>">
+    <div class="modal-header">
+      <% if (_title) { %><h3 class="modal-title"><%= _title %></h3><% } %>
+      <button type="button" class="modal-close" data-modal-close aria-label="ปิด">×</button>
+    </div>
+    <div class="modal-body">
+      <%- _body %>
+    </div>
+    <% if (_actions) { %>
+      <div class="modal-actions"><%- _actions %></div>
+    <% } %>
+  </div>
+</div>

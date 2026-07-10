@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ใบรับซ่อม <%= detail.job.job_no %></title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/modules/repair/css/repair.css" />
+  <style>
+    /* ปรับ CSS variables ให้เหมาะกับการพิมพ์ */
+    :root {
+      --color-bg: #fff;
+      --color-bg-secondary: #f8fafc;
+      --color-text: #000;
+      --color-border: #d1d5db;
+      --color-primary: #0ea5e9;
+    }
+    body { background: #fff; color: #000; padding: 1rem; }
+  </style>
+</head>
+<body class="slip-body">
+  <div class="slip-wrapper">
+    <%# ===== หัวกระดาษ ===== %>
+    <header class="slip-header">
+      <div class="slip-shop">
+        <% if (typeof shop !== 'undefined' && shop.logo_url) { %>
+          <img src="<%= shop.logo_url %>" alt="<%= shop.shop_name || 'logo' %>" class="slip-logo" onerror="this.style.display='none'" />
+        <% } %>
+        <h1 class="slip-shop-name"><%= (typeof shop !== 'undefined' && shop.shop_name) ? shop.shop_name : 'ร้านซ่อมมือถือ' %></h1>
+        <p class="slip-sub">ใบรับซ่อม — ซ่อมมือถือ / อุปกรณ์เคลื่อนที่</p>
+        <% if (typeof shop !== 'undefined' && (shop.shop_address || shop.shop_phone || shop.shop_tax_id)) { %>
+          <div class="slip-shop-info">
+            <% if (shop.shop_address) { %><div><%= shop.shop_address %></div><% } %>
+            <% if (shop.shop_phone) { %><div>โทร: <%= shop.shop_phone %></div><% } %>
+            <% if (shop.shop_tax_id) { %><div>เลขผู้เสียภาษี: <%= shop.shop_tax_id %></div><% } %>
+            <% if (shop.line_official) { %><div>Line@: <%= shop.line_official %></div><% } %>
+          </div>
+        <% } %>
+      </div>
+      <div class="slip-meta">
+        <div class="slip-jobno"><%= detail.job.job_no %></div>
+        <div class="slip-date">วันที่รับ <%= detail.job.received_at ? new Date(detail.job.received_at).toLocaleDateString('th-TH', { day: '2-digit', month: 'long', year: 'numeric' }) : '-' %></div>
+      </div>
+    </header>
+
+    <%# ===== ลูกค้า ===== %>
+    <section class="slip-section">
+      <h2 class="slip-section-title">ข้อมูลลูกค้า</h2>
+      <table class="slip-table">
+        <tr>
+          <td class="slip-label">ชื่อ-สกุล</td>
+          <td colspan="3"><strong><%= detail.job.customer_name || '-' %></strong></td>
+        </tr>
+        <tr>
+          <td class="slip-label">โทรศัพท์</td>
+          <td><%= detail.job.customer_phone || '-' %></td>
+          <td class="slip-label">Line</td>
+          <td><%= detail.job.customer_line_id || '-' %></td>
+        </tr>
+      </table>
+    </section>
+
+    <%# ===== อุปกรณ์ ===== %>
+    <section class="slip-section">
+      <h2 class="slip-section-title">ข้อมูลอุปกรณ์</h2>
+      <table class="slip-table">
+        <tr>
+          <td class="slip-label">ยี่ห้อ/รุ่น</td>
+          <td colspan="3"><strong><%= [detail.job.brand, detail.job.model].filter(Boolean).join(' ') || '-' %></strong></td>
+        </tr>
+        <tr>
+          <td class="slip-label">สี</td>
+          <td><%= detail.job.color || '-' %></td>
+          <td class="slip-label">IMEI</td>
+          <td><%= detail.job.imei || '-' %></td>
+        </tr>
+        <% if (detail.job.device_password) { %>
+          <tr>
+            <td class="slip-label">รหัสเครื่อง</td>
+            <td colspan="3"><code><%= detail.job.device_password %></code></td>
+          </tr>
+        <% } %>
+      </table>
+    </section>
+
+    <%# ===== อาการ ===== %>
+    <section class="slip-section">
+      <h2 class="slip-section-title">อาการเสีย & อุปกรณ์ที่นำมา</h2>
+      <div class="slip-problem">
+        <p><%= detail.job.problem %></p>
+        <% if (detail.job.accessories) { %>
+          <p class="slip-accessories"><strong>อุปกรณ์ที่นำมา:</strong> <%= detail.job.accessories %></p>
+        <% } %>
+      </div>
+    </section>
+
+    <%# ===== ราคา + นัด ===== %>
+    <section class="slip-section slip-price-row">
+      <div class="slip-price-box">
+        <div class="slip-price-label">ราคาประเมิน</div>
+        <div class="slip-price-value"><%= detail.job.estimated_price > 0 ? detail.job.estimated_price.toLocaleString() + ' บาท' : '— บาท' %></div>
+      </div>
+      <div class="slip-price-box">
+        <div class="slip-price-label">นัดส่งคืน</div>
+        <div class="slip-price-value"><%= detail.job.promised_at ? new Date(detail.job.promised_at).toLocaleDateString('th-TH') : '—' %></div>
+      </div>
+      <div class="slip-price-box">
+        <div class="slip-price-label">ช่างผู้รับผิดชอบ</div>
+        <div class="slip-price-value"><%= detail.job.technician || '—' %></div>
+      </div>
+    </section>
+
+    <%# ===== สถานะ ===== %>
+    <section class="slip-section slip-status-box">
+      <strong>สถานะปัจจุบัน:</strong>
+      <span class="badge badge-<%= detail.job.status_color || 'default' %>"><%= detail.job.status_label || detail.job.status_code %></span>
+    </section>
+
+    <%# ===== ลายเซ็น ===== %>
+    <section class="slip-signatures">
+      <div class="slip-signature">
+        <div class="slip-signature-line"></div>
+        <div class="slip-signature-label">ลายเซ็นลูกค้า</div>
+      </div>
+      <div class="slip-signature">
+        <div class="slip-signature-line"></div>
+        <div class="slip-signature-label">ลายเซ็นช่าง / ผู้รับ</div>
+      </div>
+    </section>
+
+    <%# ===== เงื่อนไข ===== %>
+    <footer class="slip-footer">
+      <% if (typeof shop !== 'undefined' && shop.business_hours) { %>
+        <p class="slip-business-hours">
+          <strong>เวลาทำการ:</strong> <%= shop.business_hours %>
+        </p>
+      <% } %>
+      <ol class="slip-terms">
+        <li>กรุณาเก็บใบนี้ไว้เป็นหลักฐานในการรับเครื่องคืน</li>
+        <li>หากไม่มารับเครื่องคืนภายใน 30 วัน นับจากวันที่นัดส่งคืน ทางร้านขอสงวนสิทธิ์</li>
+        <li>ราคาประเมินอาจเปลี่ยนแปลงได้หากอาการเสียมีมากกว่าที่แจ้ง</li>
+        <li>ติดตามสถานะงาน: <strong><%= trackUrl %></strong></li>
+      </ol>
+      <% if (typeof shop !== 'undefined' && shop.slip_footer) { %>
+        <p class="slip-thanks"><%= shop.slip_footer %></p>
+      <% } %>
+    </footer>
+
+    <%# ===== ปุ่มควบคุม (ไม่ print) ===== %>
+    <div class="slip-no-print">
+      <button type="button" onclick="window.print()" class="btn btn-primary">🖨 พิมพ์</button>
+      <a href="/repair/jobs/<%= detail.job.id %>" class="btn btn-ghost">← กลับ</a>
+    </div>
+  </div>
+
+  <script>
+    // พิมพ์อัตโนมัติหลังโหลด (ถ้ามี ?auto=1)
+    if (new URLSearchParams(window.location.search).get('auto') === '1') {
+      window.addEventListener('load', function() {
+        setTimeout(function() { window.print(); }, 500);
+      });
+    }
+  </script>
+</body>
+</html>

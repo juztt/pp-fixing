@@ -1,0 +1,188 @@
+<%- include('../../../../views/partials/header') %>
+
+<div class="container">
+  <header class="page-header">
+    <h2 class="page-title"><%= mode === 'create' ? 'รับงานซ่อมใหม่' : 'แก้ไขใบรับซ่อม' %></h2>
+    <p class="page-subtitle">
+      <% if (mode === 'edit') { %>
+        <a href="/repair/jobs/<%= job.id %>">← กลับไปรายละเอียด</a>
+      <% } else { %>
+        <a href="/repair/jobs">← กลับไปรายการ</a>
+      <% } %>
+    </p>
+  </header>
+
+  <% if (errors.length > 0) { %>
+    <div class="alert alert-error">
+      <ul class="alert-list">
+        <% errors.forEach(function(e) { %><li><%= e %></li><% }); %>
+      </ul>
+    </div>
+  <% } %>
+
+  <form
+    action="<%= mode === 'create' ? '/repair/jobs' : '/repair/jobs/' + job.id %>"
+    method="post"
+    class="repair-form"
+  >
+    <%# ===== ลูกค้า ===== %>
+    <section class="card">
+      <h3 class="card-title">ข้อมูลลูกค้า</h3>
+
+      <% if (mode === 'edit') { %>
+        <input type="hidden" name="customer_id" value="<%= job.customer_id %>">
+        <div class="form-group">
+          <label class="form-label">ลูกค้า</label>
+          <p class="form-static">
+            <strong><%= customer ? customer.name : '-' %></strong>
+            (<%= customer ? customer.phone : '-' %>)
+            <a href="/repair/customers/<%= job.customer_id %>" class="btn btn-ghost btn-sm" style="margin-left: 0.5rem;">ดูประวัติ</a>
+          </p>
+          <p class="form-hint">ไม่สามารถเปลี่ยนลูกค้าได้ — ถ้าต้องการเปลี่ยน กรุณาสร้างใบใหม่</p>
+        </div>
+      <% } else { %>
+        <%# ===== ตัวเลือกลูกค้า: เลือกเดิม หรือ สร้างใหม่ ===== %>
+        <div class="customer-mode">
+          <label class="form-radio">
+            <input type="radio" name="customer_mode" value="existing" <%= (job.customer_id || !customer) ? 'checked' : '' %> data-mode="existing">
+            <span>ลูกค้าเดิม</span>
+          </label>
+          <label class="form-radio">
+            <input type="radio" name="customer_mode" value="new" <%= (!job.customer_id && customer && customer.id) ? 'checked' : '' %> data-mode="new">
+            <span>ลูกค้าใหม่</span>
+          </label>
+        </div>
+
+        <%# ส่วน "เลือกลูกค้าเดิม" %>
+        <div class="customer-section" data-section="existing">
+          <div class="form-group">
+            <label for="customer_id" class="form-label">เลือกลูกค้า</label>
+            <select id="customer_id" name="customer_id" class="form-input form-select">
+              <option value="">— เลือกลูกค้า —</option>
+              <%# จะ populate ผ่าน datalist เมื่อพิมพ์ %>
+            </select>
+            <input
+              type="text"
+              id="customer_search"
+              class="form-input"
+              placeholder="พิมพ์ชื่อ หรือ เบอร์โทร เพื่อค้นหา"
+              list="customer-list"
+              autocomplete="off"
+            />
+            <datalist id="customer-list">
+              <%# Controller จะส่ง customers เข้ามา — fallback เป็นลูกค้าที่ระบุ %>
+              <% if (customer && customer.id) { %>
+                <option value="<%= customer.name %> (<%= customer.phone %>)" data-id="<%= customer.id %>"></option>
+              <% } %>
+            </datalist>
+            <input type="hidden" id="customer_id_hidden" name="customer_id" value="<%= (customer && customer.id) || job.customer_id %>">
+            <p class="form-hint">
+              พิมพ์เพื่อค้นหา หรือ
+              <a href="/repair/customers/new?redirect_to=new_job">สร้างลูกค้าใหม่</a>
+              แล้วกลับมาที่นี่
+            </p>
+          </div>
+        </div>
+
+        <%# ส่วน "สร้างลูกค้าใหม่" %>
+        <div class="customer-section" data-section="new" style="display:none;">
+          <div class="form-group">
+            <label for="customer_name" class="form-label">ชื่อ-นามสกุล <span class="required">*</span></label>
+            <input type="text" id="customer_name" name="customer_name" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label for="customer_phone" class="form-label">เบอร์โทร <span class="required">*</span></label>
+            <input type="tel" id="customer_phone" name="customer_phone" class="form-input" />
+          </div>
+        </div>
+      <% } %>
+    </section>
+
+    <%# ===== อุปกรณ์ ===== %>
+    <section class="card">
+      <h3 class="card-title">ข้อมูลอุปกรณ์</h3>
+
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label for="brand" class="form-label">ยี่ห้อ</label>
+          <input type="text" id="brand" name="brand" class="form-input" value="<%= job.brand || '' %>" placeholder="เช่น Apple, Samsung" />
+        </div>
+        <div class="form-group">
+          <label for="model" class="form-label">รุ่น</label>
+          <input type="text" id="model" name="model" class="form-input" value="<%= job.model || '' %>" placeholder="เช่น iPhone 14, A52" />
+        </div>
+        <div class="form-group">
+          <label for="color" class="form-label">สี</label>
+          <input type="text" id="color" name="color" class="form-input" value="<%= job.color || '' %>" />
+        </div>
+      </div>
+
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label for="imei" class="form-label">IMEI</label>
+          <input type="text" id="imei" name="imei" class="form-input" value="<%= job.imei || '' %>" maxlength="20" />
+          <p class="form-hint">15 หลัก (ถ้ามี)</p>
+        </div>
+        <div class="form-group">
+          <label for="device_password" class="form-label">รหัสเครื่อง / PIN</label>
+          <input type="text" id="device_password" name="device_password" class="form-input" value="<%= job.device_password || '' %>" />
+          <p class="form-hint">รหัสผ่านเครื่องที่ลูกค้าแจ้ง (ถ้ามี)</p>
+        </div>
+      </div>
+    </section>
+
+    <%# ===== อาการ ===== %>
+    <section class="card">
+      <h3 class="card-title">อาการเสีย & การประเมิน</h3>
+
+      <div class="form-group">
+        <label for="problem" class="form-label">อาการเสีย <span class="required">*</span></label>
+        <textarea id="problem" name="problem" class="form-input" rows="3" required placeholder="เช่น จอแตก, เปลี่ยนแบต, ชาร์จไม่เข้า"><%= job.problem || '' %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="accessories" class="form-label">อุปกรณ์ที่นำมาด้วย</label>
+        <input type="text" id="accessories" name="accessories" class="form-input" value="<%= job.accessories || '' %>" placeholder="เช่น ซิม, ที่ชาร์จ, กล่อง" />
+      </div>
+
+      <div class="form-grid form-grid-3">
+        <div class="form-group">
+          <label for="estimated_price" class="form-label">ราคาประเมิน (บาท)</label>
+          <input type="number" id="estimated_price" name="estimated_price" class="form-input" value="<%= job.estimated_price || '' %>" min="0" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label for="promised_at" class="form-label">นัดส่งคืน</label>
+          <input type="date" id="promised_at" name="promised_at" class="form-input" value="<%= job.promised_at ? new Date(job.promised_at).toISOString().substr(0,10) : '' %>" />
+        </div>
+        <div class="form-group">
+          <label for="technician" class="form-label">ช่างผู้รับผิดชอบ</label>
+          <input type="text" id="technician" name="technician" class="form-input" value="<%= job.technician || '' %>" />
+        </div>
+      </div>
+
+      <% if (mode === 'edit') { %>
+        <div class="form-group">
+          <label for="final_price" class="form-label">ราคาสุทธิ (บาท)</label>
+          <input type="number" id="final_price" name="final_price" class="form-input" value="<%= job.final_price || '' %>" min="0" step="0.01" />
+          <p class="form-hint">กรอกเมื่อซ่อมเสร็จ</p>
+        </div>
+      <% } %>
+
+      <div class="form-group">
+        <label for="note" class="form-label">หมายเหตุ</label>
+        <textarea id="note" name="note" class="form-input" rows="2"><%= job.note || '' %></textarea>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <%= mode === 'create' ? 'เปิดใบรับซ่อม' : 'บันทึกการแก้ไข' %>
+      </button>
+      <a href="<%= mode === 'create' ? '/repair/jobs' : '/repair/jobs/' + job.id %>" class="btn btn-ghost">ยกเลิก</a>
+    </div>
+  </form>
+</div>
+
+<script src="/modules/repair/js/repair-form.js"></script>
+
+<%- include('../../../../views/partials/footer') %>

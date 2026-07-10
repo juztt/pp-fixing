@@ -1,0 +1,13 @@
+<!-- empty-state.ejs - สถานะว่างเปล่า (component) -->
+<%
+  const _icon    = typeof icon !== 'undefined' ? icon : '📭';
+  const _title   = typeof title !== 'undefined' ? title : 'ไม่มีข้อมูล';
+  const _message = typeof message !== 'undefined' ? message : '';
+  const _action  = typeof action !== 'undefined' ? action : '';
+-%>
+<div class="empty-state-block">
+  <div class="empty-state-icon" aria-hidden="true"><%= _icon %></div>
+  <h3 class="empty-state-title"><%= _title %></h3>
+  <% if (_message) { %><p class="empty-state-message"><%= _message %></p><% } %>
+  <% if (_action) { %><div class="empty-state-action"><%- _action %></div><% } %>
+</div>

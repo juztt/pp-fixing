@@ -1,0 +1,24 @@
+<!-- confirm-dialog.ejs - กล่องยืนยัน (component) -->
+<%
+  const _id      = typeof id !== 'undefined' ? id : 'confirmDialog';
+  const _title   = typeof title !== 'undefined' ? title : 'ยืนยันการทำรายการ';
+  const _message = typeof message !== 'undefined' ? message : 'คุณแน่ใจหรือไม่?';
+  const _okLabel = typeof okLabel !== 'undefined' ? okLabel : 'ยืนยัน';
+  const _cancelLabel = typeof cancelLabel !== 'undefined' ? cancelLabel : 'ยกเลิก';
+  const _variant = typeof variant !== 'undefined' ? variant : 'danger';
+-%>
+<div class="modal" id="<%= _id %>" data-modal-root="<%= _id %>" data-confirm-root="<%= _id %>" aria-hidden="true" role="alertdialog" aria-modal="true">
+  <div class="modal-backdrop" data-modal-close></div>
+  <div class="modal-dialog modal-sm">
+    <div class="modal-header">
+      <h3 class="modal-title"><%= _title %></h3>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-message" data-confirm-message><%= _message %></p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" data-modal-close><%= _cancelLabel %></button>
+      <button type="button" class="btn btn-<%= _variant %>" data-confirm-ok><%= _okLabel %></button>
+    </div>
+  </div>
+</div>

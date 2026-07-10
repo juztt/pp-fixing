@@ -1,0 +1,30 @@
+<!-- button.ejs - ปุ่ม (component) -->
+<!-- ตัวอย่าง: -->
+<!-- include('components/button', { variant: 'primary', size: 'sm', href: '/users' }) -->
+<%
+  const _variant = typeof variant !== 'undefined' ? variant : 'primary';
+  const _size    = typeof size !== 'undefined' ? size : 'md';
+  const _type    = typeof type !== 'undefined' ? type : 'button';
+  const _icon    = typeof icon !== 'undefined' ? icon : '';
+  const _label   = typeof label !== 'undefined' ? label : '';
+  const _href    = typeof href !== 'undefined' ? href : null;
+  const _confirm = typeof confirm !== 'undefined' ? confirm : null;
+  const _extra   = typeof extra !== 'undefined' ? extra : '';
+
+  const _sizeClass = _size === 'sm' ? ' btn-sm' : (_size === 'lg' ? ' btn-lg' : '');
+  const _extraAttr = _extra ? ' ' + _extra : '';
+  const _confirmAttr = _confirm ? ' onclick="return confirm(\'' + _confirm + '\');"' : '';
+  const _disabledAttr = (typeof disabled !== 'undefined' && disabled) ? ' disabled' : '';
+  const _blockAttr = (typeof block !== 'undefined' && block) ? ' btn-block' : '';
+-%>
+<% if (_href) { %>
+  <a href="<%= _href %>" class="btn btn-<%= _variant %><%= _sizeClass %><%= _blockAttr %>"<%- _extraAttr %>>
+    <% if (_icon) { %><span class="btn-icon" aria-hidden="true"><%= _icon %></span><% } %>
+    <% if (_label) { %><span class="btn-label"><%= _label %></span><% } %>
+  </a>
+<% } else { %>
+  <button type="<%= _type %>" class="btn btn-<%= _variant %><%= _sizeClass %><%= _blockAttr %>"<%- _confirmAttr %><%- _disabledAttr %><%- _extraAttr %>>
+    <% if (_icon) { %><span class="btn-icon" aria-hidden="true"><%= _icon %></span><% } %>
+    <% if (_label) { %><span class="btn-label"><%= _label %></span><% } %>
+  </button>
+<% } %>

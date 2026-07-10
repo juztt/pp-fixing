@@ -1,0 +1,130 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+  <%# ===== หัวข้อหน้า: ชื่อร้าน + วันที่/เวลา ===== %>
+  <header class="dashboard-header">
+    <div class="dashboard-header-left">
+      <h2 class="dashboard-system-name"><%= appName %></h2>
+      <p class="dashboard-shop-name">ระบบรับงานซ่อมมือถือ & อุปกรณ์เคลื่อนที่</p>
+    </div>
+    <div class="dashboard-header-right">
+      <div class="dashboard-datetime">
+        <div class="datetime-date" id="dashboard-date">--</div>
+        <div class="datetime-time" id="dashboard-time">--:--:--</div>
+      </div>
+    </div>
+  </header>
+
+  <%# ===== Stats Grid: 4 ใบ ===== %>
+  <section class="stats-grid">
+    <article class="stat-card stat-card--primary">
+      <div class="stat-card-icon">
+        <span class="sidebar-menu-icon" data-icon="tool" style="background-color:currentColor;display:inline-block;width:1.5rem;height:1.5rem;">🔧</span>
+      </div>
+      <div class="stat-card-body">
+        <div class="stat-label">งานค้าง</div>
+        <div class="stat-value"><%= stats.pendingJobs %></div>
+        <div class="stat-sub">กำลังดำเนินการ / รออะไหล่</div>
+      </div>
+    </article>
+
+    <article class="stat-card stat-card--success">
+      <div class="stat-card-icon">
+        <span class="sidebar-menu-icon" data-icon="today" style="background-color:currentColor;display:inline-block;width:1.5rem;height:1.5rem;">📅</span>
+      </div>
+      <div class="stat-card-body">
+        <div class="stat-label">รับงานวันนี้</div>
+        <div class="stat-value"><%= stats.todayJobs %></div>
+        <div class="stat-sub">ใบรับซ่อมใหม่</div>
+      </div>
+    </article>
+
+    <article class="stat-card stat-card--info">
+      <div class="stat-card-icon">
+        <span class="sidebar-menu-icon" data-icon="users" style="background-color:currentColor;display:inline-block;width:1.5rem;height:1.5rem;">👥</span>
+      </div>
+      <div class="stat-card-body">
+        <div class="stat-label">ลูกค้าทั้งหมด</div>
+        <div class="stat-value"><%= stats.totalUsers %></div>
+        <div class="stat-sub">ผู้ใช้งานในระบบ</div>
+      </div>
+    </article>
+
+    <article class="stat-card stat-card--warning">
+      <div class="stat-card-icon">
+        <span class="sidebar-menu-icon" data-icon="status" style="background-color:currentColor;display:inline-block;width:1.5rem;height:1.5rem;">⏱</span>
+      </div>
+      <div class="stat-card-body">
+        <div class="stat-label">สถานะเซิร์ฟเวอร์</div>
+        <div class="stat-value stat-value--small"><span class="badge badge-success">ทำงานปกติ</span></div>
+        <div class="stat-sub" id="dashboard-stat-time">--:--</div>
+      </div>
+    </article>
+  </section>
+
+  <%# ===== Quick Actions ===== %>
+  <section class="card">
+    <h3 class="card-title">เริ่มต้นใช้งาน</h3>
+    <p><strong><%= appName %></strong> พร้อมใช้งานแล้ว — เริ่มรับงานซ่อมได้เลย</p>
+    <ul class="todo-list">
+      <li>เปลี่ยนรหัสผ่านผู้ดูแลจากค่าเริ่มต้น (admin / admin123)</li>
+      <li>ไปที่ <a href="/settings">ตั้งค่าร้าน</a> เพื่อกรอกเบอร์โทร ที่อยู่ เลขผู้เสียภาษี และเวลาทำการ</li>
+      <li>กด <a href="/repair/jobs/new">รับงานใหม่</a> เพื่อเปิดใบรับซ่อมใบแรก</li>
+    </ul>
+  </section>
+
+  <%# ===== ข้อมูลบัญชี ===== %>
+  <section class="card">
+    <h3 class="card-title">ข้อมูลบัญชีของคุณ</h3>
+    <dl class="info-list">
+      <div class="info-row">
+        <dt>ชื่อผู้ใช้</dt>
+        <dd><%= currentUser.username %></dd>
+      </div>
+      <div class="info-row">
+        <dt>ชื่อ-นามสกุล</dt>
+        <dd><%= currentUser.full_name || '-' %></dd>
+      </div>
+      <div class="info-row">
+        <dt>อีเมล</dt>
+        <dd><%= currentUser.email || '-' %></dd>
+      </div>
+      <div class="info-row">
+        <dt>เข้าสู่ระบบล่าสุด</dt>
+        <dd><%= currentUser.last_login_at || 'ไม่มีข้อมูล' %></dd>
+      </div>
+    </dl>
+  </section>
+</div>
+
+<script>
+(function() {
+  // นาฬิกาจริง
+  function updateClock() {
+    var now = new Date();
+    var dayNames = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+    var monthNames = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                     'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+    var d = now.getDate();
+    var day = dayNames[now.getDay()];
+    var month = monthNames[now.getMonth()];
+    var y = now.getFullYear() + 543;
+    var dateStr = 'วัน' + day + 'ที่ ' + d + ' ' + month + ' ' + y;
+    var h = String(now.getHours()).padStart(2, '0');
+    var m = String(now.getMinutes()).padStart(2, '0');
+    var s = String(now.getSeconds()).padStart(2, '0');
+    var timeStr = h + ':' + m + ':' + s;
+    var statTimeStr = h + ':' + m;
+    var el = document.getElementById('dashboard-date');
+    var tel = document.getElementById('dashboard-time');
+    var stel = document.getElementById('dashboard-stat-time');
+    if (el) el.textContent = dateStr;
+    if (tel) tel.textContent = timeStr;
+    if (stel) stel.textContent = statTimeStr;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+})();
+</script>
+
+<%- include('../partials/footer') %>

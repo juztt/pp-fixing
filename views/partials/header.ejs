@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="description" content="PP Fixing - ระบบรับงานซ่อมมือถือ" />
+  <title><%= typeof title !== 'undefined' ? title : 'PP Fixing' %></title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="icon" type="image/x-icon" href="/icons/favicon.ico" />
+</head>
+<%
+  // อ่าน theme + primaryColor จาก res.locals ที่ middleware ใส่ไว้แล้ว
+  // ใช้ locals object ที่ EJS inject ให้
+  const _theme = (typeof locals.theme !== 'undefined' && locals.theme) ? locals.theme : 'light';
+  const _primary = (typeof locals.primaryColor !== 'undefined' && locals.primaryColor) ? locals.primaryColor : '#0ea5e9';
+
+  // ถ้า theme เป็น 'auto' → ละ data-theme ไว้ให้ client script จัดการ
+  let _bodyAttrs;
+  if (_theme === 'auto') {
+    _bodyAttrs = 'data-theme-auto="true" style="--color-primary: ' + _primary + ';"';
+  } else {
+    _bodyAttrs = 'data-theme="' + _theme + '" style="--color-primary: ' + _primary + ';"';
+  }
+%>
+<body <%- _bodyAttrs %>>
+  <%# Layout หลัก — ทุกหน้าใช้โครงสร้างเดียวกัน
+       - .app                  : container หลัก
+       - .sidebar              : เมนูด้านข้าง (mobile: ซ่อน / desktop: fixed)
+       - .main-wrapper         : พื้นที่เนื้อหา
+       - .topbar               : แถบด้านบน
+       - .breadcrumb           : เส้นทางนำทาง
+       - .content              : เนื้อหาหลัก
+       - .footer               : ส่วนล่าง
+  %>
+  <div class="app" data-has-sidebar="<%= typeof currentUser !== 'undefined' && currentUser ? 'true' : 'false' %>">
+    <%- include('sidebar') %>
+
+    <div class="main-wrapper">
+      <%- include('topbar') %>
+      <%- include('breadcrumb') %>
+
+      <main class="content">
+        <%- include('flash') %>

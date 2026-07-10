@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+  <header class="page-header">
+    <h2 class="page-title">อัปโหลดไฟล์</h2>
+    <p class="page-subtitle">ทดสอบการอัปโหลดรูปภาพและไฟล์ทั่วไป</p>
+  </header>
+
+  <% if (typeof query !== 'undefined' && query.uploaded) { %>
+    <div class="alert alert-success">อัปโหลด "<%= query.uploaded %>" สำเร็จ</div>
+  <% } %>
+  <% if (typeof query !== 'undefined' && query.error) { %>
+    <div class="alert alert-error"><%= query.error %></div>
+  <% } %>
+
+  <div class="upload-grid">
+    <%# Image upload %>
+    <section class="card">
+      <h3 class="card-title">อัปโหลดรูปภาพ</h3>
+      <form action="/upload/image" method="post" enctype="multipart/form-data">
+        <div class="form-group">
+          <label class="form-label">เลือกรูปภาพ (jpg, png, gif, webp)</label>
+          <input type="file" name="image" accept="image/*" class="form-input" required />
+        </div>
+        <button type="submit" class="btn btn-primary">อัปโหลดรูปภาพ</button>
+      </form>
+    </section>
+
+    <%# File upload %>
+    <section class="card">
+      <h3 class="card-title">อัปโหลดไฟล์ทั่วไป</h3>
+      <form action="/upload/file" method="post" enctype="multipart/form-data">
+        <div class="form-group">
+          <label class="form-label">เลือกไฟล์ (สูงสุด 50MB)</label>
+          <input type="file" name="file" class="form-input" required />
+        </div>
+        <button type="submit" class="btn btn-primary">อัปโหลดไฟล์</button>
+      </form>
+    </section>
+  </div>
+
+  <%# Image gallery %>
+  <% if (images.length > 0) { %>
+    <section class="card">
+      <h3 class="card-title">รูปภาพ (<%= images.length %>)</h3>
+      <div class="image-gallery">
+        <% images.slice(0, 12).forEach(function(img) { %>
+          <div class="image-item">
+            <img src="<%= img.url %>" alt="<%= img.name %>" class="image-thumb" />
+            <div class="image-name"><%= img.name %></div>
+          </div>
+        <% }); %>
+      </div>
+    </section>
+  <% } %>
+
+  <%# Files list %>
+  <% if (files.length > 0) { %>
+    <section class="card">
+      <h3 class="card-title">ไฟล์ (<%= files.length %>)</h3>
+      <ul class="file-list">
+        <% files.forEach(function(f) { %>
+          <li>
+            <span class="file-name"><%= f.name %></span>
+            <span class="file-size"><%= (f.size / 1024).toFixed(1) %> KB</span>
+          </li>
+        <% }); %>
+      </ul>
+    </section>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

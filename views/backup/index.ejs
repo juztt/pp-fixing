@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+  <header class="page-header">
+    <h2 class="page-title">สำรองและกู้คืนข้อมูล</h2>
+    <p class="page-subtitle">ดาวน์โหลดหรืออัปโหลดไฟล์ฐานข้อมูล SQLite</p>
+  </header>
+
+  <% if (typeof query !== 'undefined' && query.error) { %>
+    <div class="alert alert-error"><%= query.error %></div>
+  <% } %>
+
+  <div class="backup-grid">
+    <%# Download backup %>
+    <section class="card">
+      <h3 class="card-title">ดาวน์โหลดข้อมูลสำรอง</h3>
+      <p>สร้างไฟล์ backup ของฐานข้อมูลทั้งหมด (.sqlite) แล้วดาวน์โหลดลงเครื่อง</p>
+      <a href="/backup/download" class="btn btn-primary">
+        ⬇ ดาวน์โหลดไฟล์ Backup
+      </a>
+    </section>
+
+    <%# Restore backup %>
+    <section class="card">
+      <h3 class="card-title">กู้คืนข้อมูลจากไฟล์</h3>
+      <p class="warning-text">⚠ <strong>คำเตือน:</strong> การกู้คืนจะแทนที่ข้อมูลปัจจุบันทั้งหมด แนะนำให้สำรองข้อมูลปัจจุบันก่อน</p>
+      <form action="/backup/restore" method="post" enctype="multipart/form-data">
+        <div class="form-group">
+          <label class="form-label">เลือกไฟล์ .sqlite หรือ .db</label>
+          <input
+            type="file"
+            name="database"
+            accept=".sqlite,.db"
+            class="form-input"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-danger" onclick="return confirm('ยืนยันการกู้คืนข้อมูล? ข้อมูลปัจจุบันจะถูกแทนที่');">
+          กู้คืนข้อมูล
+        </button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

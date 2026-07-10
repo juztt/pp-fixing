@@ -1,0 +1,49 @@
+<!-- pagination.ejs - แบ่งหน้า (component) -->
+<%
+  const _page = typeof page !== 'undefined' ? parseInt(page, 10) : 1;
+  const _totalPages = typeof totalPages !== 'undefined' ? parseInt(totalPages, 10) : 1;
+  const _baseUrl = typeof baseUrl !== 'undefined' ? baseUrl : '?';
+  const _query   = typeof query !== 'undefined' ? query : {};
+  const _window  = 2;
+
+  function buildUrl(p) {
+    const params = Object.assign({}, _query, { page: p });
+    const qs = Object.keys(params).map(function(k){ return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+    return _baseUrl + (_baseUrl.includes('?') ? '&' : '?') + qs;
+  }
+
+  function pageList() {
+    const list = [];
+    const start = Math.max(1, _page - _window);
+    const end = Math.min(_totalPages, _page + _window);
+    if (start > 1) { list.push(1); if (start > 2) list.push('...'); }
+    for (let i = start; i <= end; i++) list.push(i);
+    if (end < _totalPages) { if (end < _totalPages - 1) list.push('...'); list.push(_totalPages); }
+    return list;
+  }
+-%>
+<% if (_totalPages > 1) { %>
+<nav class="pagination" aria-label="แบ่งหน้า">
+  <% if (_page > 1) { %>
+    <a href="<%= buildUrl(_page - 1) %>" class="pagination-link" aria-label="หน้าก่อนหน้า">‹ ก่อนหน้า</a>
+  <% } else { %>
+    <span class="pagination-link is-disabled" aria-disabled="true">‹ ก่อนหน้า</span>
+  <% } %>
+
+  <% pageList().forEach(function(p) { %>
+    <% if (p === '...') { %>
+      <span class="pagination-ellipsis">…</span>
+    <% } else if (p === _page) { %>
+      <span class="pagination-link is-active" aria-current="page"><%= p %></span>
+    <% } else { %>
+      <a href="<%= buildUrl(p) %>" class="pagination-link"><%= p %></a>
+    <% } %>
+  <% }); %>
+
+  <% if (_page < _totalPages) { %>
+    <a href="<%= buildUrl(_page + 1) %>" class="pagination-link" aria-label="หน้าถัดไป">ถัดไป ›</a>
+  <% } else { %>
+    <span class="pagination-link is-disabled" aria-disabled="true">ถัดไป ›</span>
+  <% } %>
+</nav>
+<% } %>

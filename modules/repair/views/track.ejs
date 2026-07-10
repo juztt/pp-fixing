@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <title>ติดตามงานซ่อม <%= data.job.job_no %></title>
+  <link rel="stylesheet" href="/css/main.css" />
+  <style>
+    body {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      min-height: 100vh;
+      padding: 1rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Sarabun", sans-serif;
+    }
+    .track-wrapper {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .track-header {
+      text-align: center;
+      padding: 2rem 1rem 1rem;
+    }
+    .track-header-icon {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+    .track-header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: #0f172a;
+    }
+    .track-header p {
+      color: #64748b;
+      margin: 0.5rem 0 0;
+    }
+    .track-jobno {
+      display: inline-block;
+      background: #0ea5e9;
+      color: #fff;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+    .track-card {
+      background: #fff;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+    }
+    .track-section-title {
+      font-size: 0.875rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 0.5rem;
+      font-weight: 600;
+    }
+    .track-status-now {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border-radius: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .track-status-pulse {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      position: relative;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.5); }
+      70% { box-shadow: 0 0 0 12px rgba(14, 165, 233, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+    }
+    .track-info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .track-info-row:last-child { border-bottom: none; }
+    .track-info-label {
+      color: #64748b;
+      font-size: 0.875rem;
+    }
+    .track-info-value {
+      font-weight: 500;
+      color: #0f172a;
+    }
+    .track-timeline {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .track-timeline-item {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.5rem 0;
+      position: relative;
+    }
+    .track-timeline-dot {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 50%;
+      background: #0ea5e9;
+      flex-shrink: 0;
+      margin-top: 0.25rem;
+    }
+    .track-timeline-item.old .track-timeline-dot {
+      background: #cbd5e1;
+    }
+    .track-photos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 0.5rem;
+    }
+    .track-photo img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 0.5rem;
+    }
+    .track-footer {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.875rem;
+      padding: 2rem 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="track-wrapper">
+
+    <header class="track-header">
+      <div class="track-header-icon">🔧</div>
+      <h1>ติดตามงานซ่อม</h1>
+      <div class="track-jobno"><%= data.job.job_no %></div>
+    </header>
+
+    <%# === สถานะปัจจุบัน === %>
+    <div class="track-card">
+      <div class="track-section-title">สถานะปัจจุบัน</div>
+      <div class="track-status-now">
+        <div class="track-status-pulse"></div>
+        <div>
+          <strong style="font-size: 1.125rem;"><%= data.job.status_label || data.job.status_code %></strong>
+          <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">
+            <% if (data.job.status_code === 'delivered') { %>
+              ส่งมอบเมื่อ <%= new Date(data.job.delivered_at).toLocaleDateString('th-TH') %>
+            <% } else if (data.job.status_code === 'ready') { %>
+              พร้อมรับเครื่องคืน
+            <% } else if (data.job.status_code === 'cancelled') { %>
+              ยกเลิกใบรับซ่อม
+            <% } else { %>
+              <% if (data.job.promised_at) { %>
+                จะเสร็จภายใน <%= new Date(data.job.promised_at).toLocaleDateString('th-TH') %>
+              <% } else { %>
+                กำลังดำเนินการ
+              <% } %>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%# === ข้อมูลอุปกรณ์ === %>
+    <div class="track-card">
+      <div class="track-section-title">อุปกรณ์</div>
+      <div class="track-info-row">
+        <span class="track-info-label">ยี่ห้อ/รุ่น</span>
+        <span class="track-info-value"><%= [data.job.brand, data.job.model].filter(Boolean).join(' ') || '-' %></span>
+      </div>
+      <% if (data.job.color) { %>
+      <div class="track-info-row">
+        <span class="track-info-label">สี</span>
+        <span class="track-info-value"><%= data.job.color %></span>
+      </div>
+      <% } %>
+      <div class="track-info-row">
+        <span class="track-info-label">อาการเสีย</span>
+        <span class="track-info-value"><%= data.job.problem %></span>
+      </div>
+      <div class="track-info-row">
+        <span class="track-info-label">วันที่รับ</span>
+        <span class="track-info-value">
+          <%= data.job.received_at ? new Date(data.job.received_at).toLocaleDateString('th-TH', { day: '2-digit', month: 'long', year: 'numeric' }) : '-' %>
+        </span>
+      </div>
+      <% if (data.job.technician) { %>
+      <div class="track-info-row">
+        <span class="track-info-label">ช่าง</span>
+        <span class="track-info-value"><%= data.job.technician %></span>
+      </div>
+      <% } %>
+    </div>
+
+    <%# === ประวัติการเปลี่ยนสถานะ === %>
+    <% if (data.logs.length > 0) { %>
+    <div class="track-card">
+      <div class="track-section-title">ประวัติการดำเนินการ</div>
+      <ul class="track-timeline">
+        <% data.logs.forEach(function(log, idx) { %>
+          <li class="track-timeline-item <%= idx < data.logs.length - 1 ? 'old' : '' %>">
+            <div class="track-timeline-dot"></div>
+            <div>
+              <strong><%= log.to_status %></strong>
+              <% if (log.note) { %><p style="margin: 0.25rem 0; color: #475569;"><%= log.note %></p><% } %>
+              <small style="color: #94a3b8;">
+                <%= new Date(log.changed_at).toLocaleString('th-TH') %>
+              </small>
+            </div>
+          </li>
+        <% }); %>
+      </ul>
+    </div>
+    <% } %>
+
+    <%# === รูปภาพ === %>
+    <% if (data.photos.length > 0) { %>
+    <div class="track-card">
+      <div class="track-section-title">รูปภาพ</div>
+      <div class="track-photos">
+        <% data.photos.forEach(function(p) { %>
+          <div class="track-photo">
+            <a href="<%= p.file_path %>" target="_blank">
+              <img src="<%= p.file_path %>" alt="<%= p.caption || p.photo_type %>" />
+            </a>
+            <small style="display:block; text-align:center; padding: 0.25rem; color: #64748b;">
+              <%= p.photo_type === 'before' ? 'ก่อนซ่อม' : (p.photo_type === 'after' ? 'หลังซ่อม' : 'อื่นๆ') %>
+            </small>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
+    <%# === ลูกค้า === %>
+    <div class="track-card">
+      <div class="track-section-title">ลูกค้า</div>
+      <div class="track-info-row">
+        <span class="track-info-label">ชื่อ</span>
+        <span class="track-info-value"><%= data.job.customer_name %></span>
+      </div>
+      <div class="track-info-row">
+        <span class="track-info-label">เบอร์โทร</span>
+        <span class="track-info-value"><%= data.job.customer_phone %></span>
+      </div>
+    </div>
+
+    <footer class="track-footer">
+      <p>หากมีคำถาม กรุณาติดต่อร้านพร้อมแจ้งเลขใบ <strong><%= data.job.job_no %></strong></p>
+      <p style="margin-top: 1rem;">PP Fixing — ระบบรับงานซ่อม</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!-- table.ejs - ตารางข้อมูล (component) -->
+<!-- ตัวอย่าง: -->
+<!-- include('components/table', { columns: [...], rows: users }) -->
+<%
+  const _columns  = typeof columns !== 'undefined' ? columns : [];
+  const _rows     = typeof rows !== 'undefined' ? rows : [];
+  const _emptyText = typeof emptyText !== 'undefined' ? emptyText : 'ไม่พบข้อมูล';
+  const _rowKey   = typeof rowKey !== 'undefined' ? rowKey : 'id';
+-%>
+<div class="table-wrapper">
+  <table class="table">
+    <thead>
+      <tr>
+        <% _columns.forEach(function(col) { %>
+          <th><%= col.label || col.key || '' %></th>
+        <% }); %>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (_rows.length === 0) { %>
+        <tr>
+          <td colspan="<%= _columns.length %>" class="table-empty"><%= _emptyText %></td>
+        </tr>
+      <% } else { %>
+        <% _rows.forEach(function(row) { %>
+          <tr>
+            <% _columns.forEach(function(col) { %>
+              <td>
+                <% if (typeof col.render === 'function') { %>
+                  <%- col.render(row) %>
+                <% } else { %>
+                  <%= row[col.key] != null ? row[col.key] : '-' %>
+                <% } %>
+              </td>
+            <% }); %>
+          </tr>
+        <% }); %>
+      <% } %>
+    </tbody>
+  </table>
+</div>

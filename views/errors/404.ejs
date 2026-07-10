@@ -1,0 +1,12 @@
+<%- include('../partials/header') %>
+
+<div class="error-page">
+  <div class="error-card">
+    <div class="error-code">404</div>
+    <h2 class="error-title">ไม่พบหน้าที่ต้องการ</h2>
+    <p class="error-description"><%= description || 'ลิงก์อาจเสียหาย หรือหน้านี้ถูกย้ายไปแล้ว' %></p>
+    <a href="/" class="btn btn-primary">กลับหน้าหลัก</a>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

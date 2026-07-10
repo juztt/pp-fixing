@@ -1,0 +1,34 @@
+<%# Topbar — แสดงเฉพาะเมื่อ login แล้ว %>
+<% if (locals.currentUser) { %>
+<header class="topbar">
+  <div class="topbar-left">
+    <button
+      type="button"
+      class="topbar-toggle"
+      aria-label="เปิด/ปิดเมนู"
+      data-sidebar-toggle
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <h1 class="topbar-title">
+      <%= typeof title !== 'undefined' ? title : (locals.appName || 'PP Fixing') %>
+    </h1>
+  </div>
+
+  <div class="topbar-right">
+    <div class="topbar-user">
+      <span class="topbar-user-name">
+        <%= locals.currentUser.full_name || locals.currentUser.username %>
+      </span>
+      <span class="topbar-user-role"><%= locals.currentUser.role %></span>
+    </div>
+    <form action="/logout" method="post" class="topbar-logout-form">
+      <button type="submit" class="btn btn-ghost btn-sm" title="ออกจากระบบ">
+        ออกจากระบบ
+      </button>
+    </form>
+  </div>
+</header>
+<% } %>

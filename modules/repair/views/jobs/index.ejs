@@ -1,0 +1,135 @@
+<%- include('../../../../views/partials/header') %>
+
+<div class="container">
+  <header class="page-header">
+    <div class="page-header-row">
+      <div>
+        <h2 class="page-title">งานซ่อม</h2>
+        <p class="page-subtitle">
+          ทั้งหมด <%= jobs.length %> ใบ
+          <% if (typeof statusCounts !== 'undefined' && statusCounts.length > 0) { %>
+            <% statusCounts.forEach(function(sc) { %>
+              · <%= sc.status_code %>: <%= sc.total %>
+            <% }); %>
+          <% } %>
+        </p>
+      </div>
+      <a href="/repair/jobs/new" class="btn btn-primary">+ รับงานใหม่</a>
+    </div>
+  </header>
+
+  <%# ===== Flash messages ===== %>
+  <% if (typeof query !== 'undefined' && query.created) { %>
+    <div class="alert alert-success">สร้างใบรับซ่อมเรียบร้อย</div>
+  <% } %>
+  <% if (typeof query !== 'undefined' && query.deleted) { %>
+    <div class="alert alert-success">ลบใบรับซ่อมเรียบร้อย</div>
+  <% } %>
+  <% if (typeof query !== 'undefined' && query.error) { %>
+    <div class="alert alert-error"><%= query.error %></div>
+  <% } %>
+
+  <%# ===== Filter ===== %>
+  <form method="get" action="/repair/jobs" class="filter-bar">
+    <div class="filter-bar-row">
+      <input
+        type="search"
+        name="q"
+        class="form-input"
+        placeholder="ค้นหาเลขใบ / IMEI / ชื่อลูกค้า / ยี่ห้อ"
+        value="<%= filters.q || '' %>"
+      />
+      <select name="status" class="form-input form-select">
+        <option value="">ทุกสถานะ</option>
+        <% statuses.forEach(function(s) { %>
+          <option value="<%= s.code %>" <%= filters.status === s.code ? 'selected' : '' %>><%= s.label %></option>
+        <% }); %>
+      </select>
+      <input
+        type="date"
+        name="date_from"
+        class="form-input"
+        value="<%= filters.dateFrom || '' %>"
+        title="วันที่เริ่มต้น"
+      />
+      <input
+        type="date"
+        name="date_to"
+        class="form-input"
+        value="<%= filters.dateTo || '' %>"
+        title="วันที่สิ้นสุด"
+      />
+      <button type="submit" class="btn btn-primary">ค้นหา</button>
+      <a href="/repair/jobs" class="btn btn-ghost">ล้าง</a>
+    </div>
+  </form>
+
+  <%# ===== Table ===== %>
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>เลขใบ</th>
+          <th>วันที่รับ</th>
+          <th>ลูกค้า</th>
+          <th>เบอร์โทร</th>
+          <th>อุปกรณ์</th>
+          <th>IMEI</th>
+          <th>สถานะ</th>
+          <th>ราคา</th>
+          <th>การจัดการ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (jobs.length === 0) { %>
+          <tr>
+            <td colspan="9" class="table-empty">ไม่พบใบรับซ่อม</td>
+          </tr>
+        <% } else { %>
+          <% jobs.forEach(function(j) { %>
+            <tr>
+              <td><strong><%= j.job_no %></strong></td>
+              <td>
+                <small>
+                  <%= j.received_at ? new Date(j.received_at).toLocaleDateString('th-TH') : '-' %>
+                </small>
+              </td>
+              <td><%= j.customer_name || '-' %></td>
+              <td><%= j.customer_phone || '-' %></td>
+              <td>
+                <% if (j.brand || j.model) { %>
+                  <%= j.brand || '' %> <%= j.model || '' %>
+                <% } else { %>-<% } %>
+              </td>
+              <td><small><%= j.imei || '-' %></small></td>
+              <td>
+                <% if (j.status_label) { %>
+                  <span class="badge badge-<%= j.status_color || 'default' %>"><%= j.status_label %></span>
+                <% } else { %>
+                  <span class="badge"><%= j.status_code %></span>
+                <% } %>
+              </td>
+              <td>
+                <small>
+                  <% if (j.estimated_price > 0) { %>
+                    ประเมิน <%= j.estimated_price.toLocaleString() %>
+                  <% } %>
+                  <% if (j.final_price > 0) { %>
+                    <br/>สุทธิ <%= j.final_price.toLocaleString() %>
+                  <% } %>
+                  <% if (!j.estimated_price && !j.final_price) { %>-<% } %>
+                </small>
+              </td>
+              <td class="table-actions">
+                <a href="/repair/jobs/<%= j.id %>" class="btn btn-ghost btn-sm">ดู</a>
+                <a href="/repair/jobs/<%= j.id %>/slip" class="btn btn-ghost btn-sm" target="_blank">พิมพ์</a>
+              </td>
+            </tr>
+          <% }); %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../../../../views/partials/footer') %>

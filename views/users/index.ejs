@@ -1,0 +1,109 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+  <header class="page-header">
+    <div class="page-header-row">
+      <div>
+        <h2 class="page-title">จัดการผู้ใช้</h2>
+        <p class="page-subtitle">ทั้งหมด <%= users.length %> คน</p>
+      </div>
+      <a href="/users/new" class="btn btn-primary">+ เพิ่มผู้ใช้</a>
+    </div>
+  </header>
+
+  <%# Flash messages %>
+  <% if (typeof query !== 'undefined' && query.created) { %>
+    <div class="alert alert-success">สร้างผู้ใช้เรียบร้อยแล้ว</div>
+  <% } %>
+  <% if (typeof query !== 'undefined' && query.updated) { %>
+    <div class="alert alert-success">อัปเดตข้อมูลเรียบร้อยแล้ว</div>
+  <% } %>
+  <% if (typeof query !== 'undefined' && query.deleted) { %>
+    <div class="alert alert-success">ลบผู้ใช้เรียบร้อยแล้ว</div>
+  <% } %>
+  <% if (typeof query !== 'undefined' && query.error) { %>
+    <div class="alert alert-error"><%= query.error %></div>
+  <% } %>
+
+  <%# Search/Filter %>
+  <form method="get" action="/users" class="filter-bar">
+    <div class="filter-bar-row">
+      <input
+        type="search"
+        name="q"
+        class="form-input"
+        placeholder="ค้นหา username / ชื่อ / อีเมล"
+        value="<%= filters.q || '' %>"
+      />
+      <select name="role" class="form-input form-select">
+        <option value="">ทุกบทบาท</option>
+        <option value="admin" <%= filters.role === 'admin' ? 'selected' : '' %>>Admin</option>
+        <option value="user" <%= filters.role === 'user' ? 'selected' : '' %>>User</option>
+      </select>
+      <select name="status" class="form-input form-select">
+        <option value="">ทุกสถานะ</option>
+        <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>ใช้งาน</option>
+        <option value="inactive" <%= filters.status === 'inactive' ? 'selected' : '' %>>ระงับ</option>
+      </select>
+      <button type="submit" class="btn btn-primary">ค้นหา</button>
+      <a href="/users" class="btn btn-ghost">ล้าง</a>
+    </div>
+  </form>
+
+  <%# Table %>
+  <div class="table-wrapper">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>ชื่อผู้ใช้</th>
+          <th>ชื่อ-นามสกุล</th>
+          <th>อีเมล</th>
+          <th>บทบาท</th>
+          <th>สถานะ</th>
+          <th>เข้าสู่ระบบล่าสุด</th>
+          <th>การจัดการ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (users.length === 0) { %>
+          <tr>
+            <td colspan="8" class="table-empty">ไม่พบข้อมูลผู้ใช้</td>
+          </tr>
+        <% } else { %>
+          <% users.forEach(function(u) { %>
+            <tr>
+              <td><%= u.id %></td>
+              <td><strong><%= u.username %></strong></td>
+              <td><%= u.full_name || '-' %></td>
+              <td><%= u.email || '-' %></td>
+              <td><span class="badge <%= u.role === 'admin' ? 'badge-success' : '' %>"><%= u.role %></span></td>
+              <td>
+                <% if (u.is_active) { %>
+                  <span class="badge badge-success">ใช้งาน</span>
+                <% } else { %>
+                  <span class="badge badge-danger">ระงับ</span>
+                <% } %>
+              </td>
+              <td><%= u.last_login_at || 'ไม่มี' %></td>
+              <td class="table-actions">
+                <a href="/users/<%= u.id %>/edit" class="btn btn-ghost btn-sm">แก้ไข</a>
+                <a href="/users/<%= u.id %>/password" class="btn btn-ghost btn-sm">รหัสผ่าน</a>
+                <% if (u.id !== currentUser.id) { %>
+                  <form action="/users/<%= u.id %>/toggle" method="post" class="form-inline">
+                    <button type="submit" class="btn btn-ghost btn-sm"><%= u.is_active ? 'ระงับ' : 'เปิดใช้' %></button>
+                  </form>
+                  <form action="/users/<%= u.id %>/delete" method="post" class="form-inline" onsubmit="return confirm('ยืนยันการลบผู้ใช้ <%= u.username %> ?');">
+                    <button type="submit" class="btn btn-ghost btn-sm btn-danger-text">ลบ</button>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

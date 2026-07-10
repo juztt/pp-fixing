@@ -1,0 +1,221 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+  <header class="page-header">
+    <h2 class="page-title">ตั้งค่าร้าน</h2>
+    <p class="page-subtitle">จัดการข้อมูลร้าน, ธีม และสีหลัก</p>
+  </header>
+
+  <form action="/settings" method="post" class="settings-form">
+
+    <section class="card">
+      <h3 class="card-title">ข้อมูลร้าน</h3>
+      <p class="form-hint" style="margin-top: 0;">ข้อมูลนี้จะแสดงในใบรับซ่อม และหน้าติดตามงาน</p>
+
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label for="shop_name" class="form-label">ชื่อร้าน</label>
+          <input
+            type="text"
+            id="shop_name"
+            name="shop_name"
+            class="form-input"
+            value="<%= typeof settings !== 'undefined' && settings.shop_name ? settings.shop_name : '' %>"
+            placeholder="เช่น PP Fixing — ร้านซ่อมมือถือ"
+            maxlength="100"
+          />
+        </div>
+        <div class="form-group">
+          <label for="shop_phone" class="form-label">เบอร์โทรร้าน</label>
+          <input
+            type="text"
+            id="shop_phone"
+            name="shop_phone"
+            class="form-input"
+            value="<%= typeof settings !== 'undefined' && settings.shop_phone ? settings.shop_phone : '' %>"
+            placeholder="เช่น 02-123-4567 หรือ 081-234-5678"
+            maxlength="50"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="shop_address" class="form-label">ที่อยู่ร้าน</label>
+        <textarea
+          id="shop_address"
+          name="shop_address"
+          class="form-input"
+          rows="2"
+          placeholder="เช่น 99/9 ถ.รัชดาภิเษก แขวงจอมพล เขตจตุจักร กรุงเทพฯ 10900"
+          maxlength="200"
+        ><%= typeof settings !== 'undefined' && settings.shop_address ? settings.shop_address : '' %></textarea>
+      </div>
+
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label for="shop_tax_id" class="form-label">เลขประจำตัวผู้เสียภาษี</label>
+          <input
+            type="text"
+            id="shop_tax_id"
+            name="shop_tax_id"
+            class="form-input"
+            value="<%= typeof settings !== 'undefined' && settings.shop_tax_id ? settings.shop_tax_id : '' %>"
+            placeholder="เลข 13 หลัก"
+            maxlength="20"
+          />
+        </div>
+        <div class="form-group">
+          <label for="line_official" class="form-label">Line@ (Line OA)</label>
+          <input
+            type="text"
+            id="line_official"
+            name="line_official"
+            class="form-input"
+            value="<%= typeof settings !== 'undefined' && settings.line_official ? settings.line_official : '' %>"
+            placeholder="เช่น @ppfixing"
+            maxlength="50"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="business_hours" class="form-label">เวลาทำการ</label>
+        <input
+          type="text"
+          id="business_hours"
+          name="business_hours"
+          class="form-input"
+          value="<%= typeof settings !== 'undefined' && settings.business_hours ? settings.business_hours : 'จันทร์ - เสาร์  10:00 - 20:00 น.' %>"
+          placeholder="เช่น จันทร์ - เสาร์  10:00 - 20:00 น."
+          maxlength="100"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="logo_url" class="form-label">โลโก้ (URL)</label>
+        <input
+          type="url"
+          id="logo_url"
+          name="logo_url"
+          class="form-input"
+          value="<%= typeof settings !== 'undefined' && settings.logo_url ? settings.logo_url : '' %>"
+          placeholder="https://example.com/logo.png"
+        />
+        <p class="form-hint">ใส่ URL ของรูปโลโก้ (ทิ้งว่างไว้ใช้ค่าเริ่มต้น)</p>
+        <% if (typeof settings !== 'undefined' && settings.logo_url && settings.logo_url.length > 0) { %>
+          <div class="logo-preview">
+            <img
+              src="<%= settings.logo_url %>"
+              alt="โลโก้ร้าน"
+              class="logo-preview-img"
+              onerror="this.style.display='none'"
+            />
+          </div>
+        <% } %>
+      </div>
+
+      <div class="form-group">
+        <label for="slip_footer" class="form-label">ข้อความท้ายใบรับซ่อม</label>
+        <input
+          type="text"
+          id="slip_footer"
+          name="slip_footer"
+          class="form-input"
+          value="<%= typeof settings !== 'undefined' && settings.slip_footer ? settings.slip_footer : 'ขอบคุณที่ใช้บริการ' %>"
+          placeholder="เช่น ขอบคุณที่ใช้บริการ"
+          maxlength="100"
+        />
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 class="card-title">รูปแบบ (Theme)</h3>
+
+      <div class="form-group">
+        <label for="primary_color" class="form-label">สีหลัก (Primary Color)</label>
+        <div class="color-palette">
+          <% (typeof primaryColors !== 'undefined' ? primaryColors : []).forEach(function(p) { %>
+            <% const _selected = (typeof settings !== 'undefined' && settings.primary_color === p.value) || (!settings || !settings.primary_color && p.value === '#0ea5e9'); %>
+            <label class="color-swatch <%= _selected ? 'is-selected' : '' %>" style="background-color: <%= p.value %>;" title="<%= p.label %>">
+              <input
+                type="radio"
+                name="primary_color"
+                value="<%= p.value %>"
+                <%= _selected ? 'checked' : '' %>
+              />
+              <span class="color-swatch-check" aria-hidden="true">✓</span>
+            </label>
+          <% }); %>
+        </div>
+        <p class="form-hint">เลือกสีหลักของระบบ เช่น ปุ่ม, ลิงก์, sidebar</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">ธีม (Theme)</label>
+        <div class="theme-picker">
+          <% const _curTheme = (typeof settings !== 'undefined' && settings.theme) ? settings.theme : 'light'; %>
+          <label class="theme-option <%= _curTheme === 'light' ? 'is-selected' : '' %>">
+            <input type="radio" name="theme" value="light" <%= _curTheme === 'light' ? 'checked' : '' %> />
+            <div class="theme-option-preview theme-preview-light" aria-hidden="true">
+              <div class="theme-preview-bar"></div>
+              <div class="theme-preview-content"></div>
+            </div>
+            <div class="theme-option-label">Light (สว่าง)</div>
+          </label>
+          <label class="theme-option <%= _curTheme === 'dark' ? 'is-selected' : '' %>">
+            <input type="radio" name="theme" value="dark" <%= _curTheme === 'dark' ? 'checked' : '' %> />
+            <div class="theme-option-preview theme-preview-dark" aria-hidden="true">
+              <div class="theme-preview-bar"></div>
+              <div class="theme-preview-content"></div>
+            </div>
+            <div class="theme-option-label">Dark (มืด)</div>
+          </label>
+          <label class="theme-option <%= _curTheme === 'auto' ? 'is-selected' : '' %>">
+            <input type="radio" name="theme" value="auto" <%= _curTheme === 'auto' ? 'checked' : '' %> />
+            <div class="theme-option-preview theme-preview-auto" aria-hidden="true">
+              <div class="theme-preview-bar"></div>
+              <div class="theme-preview-content"></div>
+            </div>
+            <div class="theme-option-label">Auto (ตามระบบ)</div>
+          </label>
+        </div>
+        <p class="form-hint">เลือก Light/Dark หรือ Auto ให้ตามการตั้งค่าของเครื่อง</p>
+      </div>
+    </section>
+
+    <div class="settings-actions">
+      <%- include("../components/button", { type: "submit", variant: "primary", label: "บันทึกการตั้งค่า", icon: "💾" }) %>
+    </div>
+
+  </form>
+</div>
+
+<script>
+  // live preview ของ theme/primary color
+  (function() {
+    var rad = document.querySelectorAll('input[name="primary_color"], input[name="theme"]');
+    rad.forEach(function(r) {
+      r.addEventListener('change', function() {
+        if (r.name === 'primary_color') {
+          document.documentElement.style.setProperty('--color-primary', r.value);
+        }
+      });
+    });
+
+    // Flash message จาก query string
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('saved') === '1') {
+      var alertBox = document.createElement('div');
+      alertBox.className = 'alert alert-success';
+      alertBox.setAttribute('role', 'alert');
+      alertBox.textContent = 'บันทึกการตั้งค่าเรียบร้อยแล้ว';
+      var form = document.querySelector('.settings-form');
+      if (form) form.parentNode.insertBefore(alertBox, form);
+      params.delete('saved');
+      var newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+      window.history.replaceState({}, '', newUrl);
+    }
+  })();
+</script>
+
+<%- include('../partials/footer') %>

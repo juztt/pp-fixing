@@ -1,0 +1,17 @@
+<!-- alert.ejs - กล่องแจ้งเตือน (component) -->
+<%
+  const _variant = typeof variant !== 'undefined' ? variant : 'info';
+  const _message = typeof message !== 'undefined' ? message : '';
+  const _title   = typeof title !== 'undefined' ? title : '';
+  const _errors  = typeof errors !== 'undefined' ? errors : null;
+  const _dismissible = typeof dismissible !== 'undefined' ? dismissible : false;
+-%>
+<div class="alert alert-<%= _variant %>" role="alert"<% if (_dismissible) { %> data-dismissible<% } %>>
+  <% if (_title) { %><strong class="alert-title"><%= _title %></strong> <% } %>
+  <% if (_message) { %><span class="alert-message"><%= _message %></span><% } %>
+  <% if (_errors && _errors.length > 0) { %>
+    <ul class="alert-list">
+      <% _errors.forEach(function(e) { %><li><%= e %></li><% }); %>
+    </ul>
+  <% } %>
+</div>

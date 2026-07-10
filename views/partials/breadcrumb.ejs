@@ -1,0 +1,17 @@
+<%# Breadcrumb — แสดงเฉพาะเมื่อ login แล้ว %>
+<% if (locals.breadcrumb && locals.breadcrumb.length > 0) { %>
+<nav class="breadcrumb" aria-label="เส้นทางนำทาง">
+  <ol class="breadcrumb-list">
+    <% locals.breadcrumb.forEach(function(c) { %>
+      <li class="breadcrumb-item <%= c.isLast ? 'is-active' : '' %>">
+        <% if (c.url && !c.isLast) { %>
+          <a href="<%= c.url %>" class="breadcrumb-link"><%= c.label %></a>
+          <span class="breadcrumb-separator" aria-hidden="true">›</span>
+        <% } else { %>
+          <span class="breadcrumb-current" aria-current="page"><%= c.label %></span>
+        <% } %>
+      </li>
+    <% }); %>
+  </ol>
+</nav>
+<% } %>

@@ -1,0 +1,10 @@
+<!-- loading.ejs - ตัวบ่งชี้กำลังโหลด (component) -->
+<%
+  const _label   = typeof label !== 'undefined' ? label : 'กำลังโหลด...';
+  const _overlay = typeof overlay !== 'undefined' ? overlay : false;
+  const _extraClass = _overlay ? ' loading-overlay' : '';
+-%>
+<div class="loading<%= _extraClass %>" role="status" aria-live="polite">
+  <div class="spinner" aria-hidden="true"></div>
+  <div class="loading-label"><%= _label %></div>
+</div>

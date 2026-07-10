@@ -1,0 +1,70 @@
+<%- include('../../../../views/partials/header') %>
+
+<div class="container">
+  <header class="page-header">
+    <h2 class="page-title"><%= mode === 'create' ? 'เพิ่มลูกค้าใหม่' : 'แก้ไขลูกค้า' %></h2>
+    <p class="page-subtitle"><a href="/repair/customers">← กลับไปรายการลูกค้า</a></p>
+  </header>
+
+  <% if (errors.length > 0) { %>
+    <div class="alert alert-error">
+      <ul class="alert-list">
+        <% errors.forEach(function(e) { %><li><%= e %></li><% }); %>
+      </ul>
+    </div>
+  <% } %>
+
+  <form
+    action="<%= mode === 'create' ? '/repair/customers' : '/repair/customers/' + customer.id %>"
+    method="post"
+    class="customer-form"
+  >
+    <section class="card">
+      <div class="form-group">
+        <label for="name" class="form-label">ชื่อ-นามสกุล <span class="required">*</span></label>
+        <input type="text" id="name" name="name" class="form-input" value="<%= customer.name || '' %>" required maxlength="100" />
+      </div>
+
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label for="phone" class="form-label">เบอร์โทร <span class="required">*</span></label>
+          <input type="tel" id="phone" name="phone" class="form-input" value="<%= customer.phone || '' %>" required />
+        </div>
+        <div class="form-group">
+          <label for="phone2" class="form-label">เบอร์สำรอง</label>
+          <input type="tel" id="phone2" name="phone2" class="form-input" value="<%= customer.phone2 || '' %>" />
+        </div>
+      </div>
+
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label for="line_id" class="form-label">Line ID</label>
+          <input type="text" id="line_id" name="line_id" class="form-input" value="<%= customer.line_id || '' %>" />
+        </div>
+        <div class="form-group">
+          <label for="email" class="form-label">อีเมล</label>
+          <input type="email" id="email" name="email" class="form-input" value="<%= customer.email || '' %>" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="address" class="form-label">ที่อยู่</label>
+        <textarea id="address" name="address" class="form-input" rows="2"><%= customer.address || '' %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="note" class="form-label">หมายเหตุ</label>
+        <textarea id="note" name="note" class="form-input" rows="2"><%= customer.note || '' %></textarea>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <%= mode === 'create' ? 'เพิ่มลูกค้า' : 'บันทึกการแก้ไข' %>
+      </button>
+      <a href="/repair/customers" class="btn btn-ghost">ยกเลิก</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../../../../views/partials/footer') %>

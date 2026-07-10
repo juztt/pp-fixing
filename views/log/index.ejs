@@ -1,0 +1,100 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+  <header class="page-header">
+    <h2 class="page-title">Log ระบบ</h2>
+    <p class="page-subtitle">ดูและกรอง log ของเซิร์ฟเวอร์</p>
+  </header>
+
+  <% if (typeof query !== 'undefined' && query.cleared) { %>
+    <div class="alert alert-success">ลบ log ทั้งหมดเรียบร้อย</div>
+  <% } %>
+  <% if (typeof query !== 'undefined' && query.deleted) { %>
+    <div class="alert alert-success">ลบไฟล์ log เรียบร้อย</div>
+  <% } %>
+
+  <%# Files list %>
+  <% if (files.length > 0) { %>
+    <section class="card">
+      <h3 class="card-title">ไฟล์ Log (<%= files.length %>)</h3>
+      <div class="log-files">
+        <% files.forEach(function(f) { %>
+          <div class="log-file-item <%= currentFile === f.name ? 'is-active' : '' %>">
+            <a href="/logs?file=<%= f.name %>" class="log-file-link">
+              <span class="log-file-name"><%= f.name %></span>
+              <span class="log-file-size"><%= (f.size / 1024).toFixed(1) %> KB</span>
+            </a>
+            <form action="/logs/delete" method="post" class="form-inline" onsubmit="return confirm('ลบไฟล์ <%= f.name %> ?');">
+              <input type="hidden" name="file" value="<%= f.name %>" />
+              <button type="submit" class="btn btn-ghost btn-sm btn-danger-text">ลบ</button>
+            </form>
+          </div>
+        <% }); %>
+      </div>
+      <form action="/logs/clear" method="post" class="form-inline" onsubmit="return confirm('ลบ log ทั้งหมด?');">
+        <button type="submit" class="btn btn-danger btn-sm">ลบ Log ทั้งหมด</button>
+      </form>
+    </section>
+  <% } else { %>
+    <div class="card">
+      <p>ยังไม่มีไฟล์ log</p>
+    </div>
+  <% } %>
+
+  <%# Filter form %>
+  <% if (currentFile) { %>
+    <section class="card">
+      <h3 class="card-title">กรอง Log: <%= currentFile %></h3>
+      <form method="get" action="/logs" class="filter-form">
+        <input type="hidden" name="file" value="<%= currentFile %>" />
+        <div class="filter-form-row">
+          <select name="level" class="form-input form-select">
+            <option value="">ทุกระดับ</option>
+            <option value="error" <%= filters.level === 'error' ? 'selected' : '' %>>Error</option>
+            <option value="warn" <%= filters.level === 'warn' ? 'selected' : '' %>>Warn</option>
+            <option value="info" <%= filters.level === 'info' ? 'selected' : '' %>>Info</option>
+            <option value="debug" <%= filters.level === 'debug' ? 'selected' : '' %>>Debug</option>
+          </select>
+          <input
+            type="search"
+            name="search"
+            class="form-input"
+            placeholder="ค้นหาในข้อความ"
+            value="<%= filters.search || '' %>"
+          />
+          <input
+            type="number"
+            name="limit"
+            class="form-input"
+            placeholder="จำนวน"
+            value="<%= filters.limit %>"
+            min="10"
+            max="5000"
+          />
+          <button type="submit" class="btn btn-primary">กรอง</button>
+          <a href="/logs?file=<%= currentFile %>" class="btn btn-ghost">ล้าง</a>
+        </div>
+      </form>
+    </section>
+
+    <%# Log entries %>
+    <section class="card">
+      <h3 class="card-title">รายการ (<%= entries.length %> รายการ)</h3>
+      <% if (entries.length === 0) { %>
+        <p class="empty-state">ไม่พบรายการ log</p>
+      <% } else { %>
+        <div class="log-entries">
+          <% entries.forEach(function(entry) { %>
+            <div class="log-entry log-entry--<%= (entry.level || '').toLowerCase() %>">
+              <span class="log-time"><%= entry.timestamp %></span>
+              <span class="log-level"><%= entry.level %></span>
+              <span class="log-message"><%= entry.message %></span>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </section>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

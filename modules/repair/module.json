@@ -1,0 +1,29 @@
+{
+  "name": "repair",
+  "version": "1.0.0",
+  "description": "PP Fixing — ระบบรับงานซ่อมมือถือ (Repair Job Management)",
+  "author": "PP Framework Team",
+  "route": "/repair",
+  "enabled": true,
+  "permissions": [
+    "repair.view",
+    "jobs.view",
+    "jobs.create",
+    "jobs.edit",
+    "jobs.update_status",
+    "jobs.delete",
+    "jobs.print",
+    "jobs.upload_photo",
+    "customers.view",
+    "customers.create",
+    "customers.edit",
+    "customers.delete",
+    "customers.history"
+  ],
+  "menu": {
+    "title": "งานซ่อม",
+    "icon": "tool",
+    "route": "/repair/jobs",
+    "permission": "repair.view"
+  }
+}

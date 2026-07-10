@@ -1,0 +1,52 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+  <header class="page-header">
+    <h2 class="page-title">นำเข้า/ส่งออกข้อมูล</h2>
+    <p class="page-subtitle">เลือก table ที่ต้องการ import หรือ export</p>
+  </header>
+
+  <% if (typeof query !== 'undefined' && query.error) { %>
+    <div class="alert alert-error"><%= query.error %></div>
+  <% } %>
+  <% if (typeof query !== 'undefined' && query.imported) { %>
+    <div class="alert alert-success">นำเข้าข้อมูลเรียบร้อย <strong><%= query.imported %></strong> แถว</div>
+  <% } %>
+
+  <% if (tables.length === 0) { %>
+    <div class="card">
+      <p>ยังไม่มี table ในฐานข้อมูล</p>
+    </div>
+  <% } else { %>
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Table</th>
+            <th>ส่งออก (Export)</th>
+            <th>นำเข้า (Import)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% tables.forEach(function(table) { %>
+            <tr>
+              <td><strong><%= table %></strong></td>
+              <td>
+                <a href="/data/export/<%= table %>?format=json" class="btn btn-ghost btn-sm">JSON</a>
+                <a href="/data/export/<%= table %>?format=csv" class="btn btn-ghost btn-sm">CSV</a>
+              </td>
+              <td>
+                <form action="/data/import/<%= table %>" method="post" enctype="multipart/form-data" class="import-form">
+                  <input type="file" name="import" accept=".json,.csv" class="form-input-file" required />
+                  <button type="submit" class="btn btn-ghost btn-sm">นำเข้า</button>
+                </form>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

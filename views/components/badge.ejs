@@ -1,0 +1,6 @@
+<!-- badge.ejs - ป้ายสถานะ (component) -->
+<%
+  const _variant = typeof variant !== 'undefined' ? variant : 'default';
+  const _label   = typeof label !== 'undefined' ? label : '';
+-%>
+<span class="badge <%= _variant !== 'default' ? 'badge-' + _variant : '' %>"><%= _label %></span>

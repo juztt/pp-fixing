@@ -1,0 +1,287 @@
+/**
+ * modules/repair/public/css/repair.css
+ * CSS เฉพาะโมดูล repair — ใช้สำหรับใบรับซ่อม (Slip)
+ *
+ * ขนาด A5: 148mm × 210mm
+ * ออกแบบ Mobile First + Print-optimized
+ */
+
+/* ====== Slip Wrapper — จัดกลาง + ขนาด A5 ====== */
+.slip-wrapper {
+  background: #fff;
+  color: #000;
+  max-width: 148mm;
+  margin: 0 auto;
+  padding: 8mm 6mm;
+  font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 11pt;
+  line-height: 1.5;
+  border: 1px solid #ddd;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ปุ่มควบคุม — ไม่ print */
+.slip-no-print {
+  text-align: center;
+  margin: 1rem auto;
+  max-width: 148mm;
+  padding: 0.5rem;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+/* ====== Header ====== */
+.slip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #000;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.slip-shop {
+  flex: 1;
+}
+.slip-logo {
+  max-width: 80px;
+  max-height: 50px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+.slip-shop-name {
+  margin: 0;
+  font-size: 18pt;
+  font-weight: 700;
+}
+.slip-sub {
+  margin: 0.25rem 0 0;
+  font-size: 9pt;
+  color: #555;
+}
+.slip-shop-info {
+  margin-top: 0.4rem;
+  font-size: 8.5pt;
+  color: #444;
+  line-height: 1.5;
+}
+.slip-meta {
+  text-align: right;
+  white-space: nowrap;
+}
+.slip-jobno {
+  font-size: 14pt;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.slip-date {
+  font-size: 9pt;
+  color: #555;
+  margin-top: 0.25rem;
+}
+
+/* ====== Sections ====== */
+.slip-section {
+  margin-bottom: 0.75rem;
+}
+.slip-section-title {
+  font-size: 10pt;
+  font-weight: 700;
+  background: #000;
+  color: #fff;
+  padding: 0.15rem 0.5rem;
+  margin: 0 0 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ====== Tables ====== */
+.slip-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.25rem;
+}
+.slip-table td {
+  padding: 0.2rem 0.4rem;
+  border-bottom: 1px dotted #999;
+  vertical-align: top;
+}
+.slip-label {
+  font-weight: 600;
+  color: #444;
+  width: 22%;
+}
+.slip-table code {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  background: #f3f4f6;
+  padding: 0 0.25rem;
+  border-radius: 0.125rem;
+}
+
+/* ====== Problem ====== */
+.slip-problem {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #999;
+  border-radius: 0.25rem;
+  background: #fefefe;
+}
+.slip-problem p {
+  margin: 0;
+}
+.slip-accessories {
+  margin-top: 0.5rem !important;
+  font-size: 10pt;
+}
+
+/* ====== Price Box Row ====== */
+.slip-price-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.slip-price-box {
+  border: 1px solid #999;
+  border-radius: 0.25rem;
+  padding: 0.4rem;
+  text-align: center;
+}
+.slip-price-label {
+  font-size: 9pt;
+  color: #555;
+  text-transform: uppercase;
+  margin-bottom: 0.15rem;
+}
+.slip-price-value {
+  font-size: 12pt;
+  font-weight: 700;
+}
+
+/* ====== Status ====== */
+.slip-status-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-radius: 0.25rem;
+  margin-bottom: 1rem;
+  font-size: 11pt;
+}
+
+/* ====== Signatures ====== */
+.slip-signatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+.slip-signature {
+  text-align: center;
+}
+.slip-signature-line {
+  border-bottom: 1px solid #000;
+  height: 2rem;
+  margin-bottom: 0.25rem;
+}
+.slip-signature-label {
+  font-size: 9pt;
+  color: #555;
+}
+
+/* ====== Footer (Terms) ====== */
+.slip-footer {
+  font-size: 9pt;
+  color: #555;
+  border-top: 1px solid #999;
+  padding-top: 0.5rem;
+  margin-top: 0.5rem;
+}
+.slip-business-hours {
+  margin: 0 0 0.4rem;
+  text-align: center;
+  font-size: 9pt;
+  color: #444;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px dashed #ccc;
+}
+.slip-thanks {
+  text-align: center;
+  font-size: 10pt;
+  font-weight: 600;
+  color: #000;
+  margin: 0.5rem 0 0;
+}
+.slip-terms {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.slip-terms li {
+  margin-bottom: 0.2rem;
+}
+
+/* ====== Badge (override สำหรับ A5 — ขนาดเล็กลง) ====== */
+.slip-wrapper .badge {
+  display: inline-block;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.25rem;
+  background: #e5e7eb;
+  color: #000;
+  font-size: 10pt;
+}
+.slip-wrapper .badge-success { background: #d1fae5; color: #065f46; }
+.slip-wrapper .badge-info    { background: #dbeafe; color: #1e40af; }
+.slip-wrapper .badge-warning { background: #fef3c7; color: #92400e; }
+.slip-wrapper .badge-danger  { background: #fee2e2; color: #991b1b; }
+.slip-wrapper .badge-default { background: #e5e7eb; color: #1f2937; }
+.slip-wrapper .badge-primary { background: #dbeafe; color: #1e40af; }
+
+/* ====== Print Specific ====== */
+@media print {
+  body.slip-body {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #fff !important;
+  }
+  .slip-wrapper {
+    border: none;
+    box-shadow: none;
+    margin: 0;
+    padding: 5mm;
+    max-width: 100%;
+  }
+  .slip-no-print {
+    display: none !important;
+  }
+  /* บังคับให้พิมพ์เป็น A5 */
+  @page {
+    size: A5;
+    margin: 5mm;
+  }
+  /* กันปัญหา break หน้า */
+  .slip-section,
+  .slip-signature {
+    page-break-inside: avoid;
+  }
+}
+
+/* ====== Mobile (ดูในมือถือก่อนพิมพ์) ====== */
+@media (max-width: 480px) {
+  .slip-wrapper {
+    max-width: 100%;
+    padding: 1rem;
+  }
+  .slip-price-row {
+    grid-template-columns: 1fr;
+  }
+  .slip-header {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .slip-meta {
+    text-align: left;
+  }
+}

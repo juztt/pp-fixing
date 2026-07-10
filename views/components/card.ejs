@@ -1,0 +1,15 @@
+<!-- card.ejs - การ์ด (component) -->
+<!-- ตัวอย่าง: -->
+<!-- include('components/card', { title: 'หัวข้อ', body: '...' }) -->
+<%
+  const _title = typeof title !== 'undefined' ? title : '';
+  const _body  = typeof body !== 'undefined' ? body : '';
+  const _actions = typeof actions !== 'undefined' ? actions : '';
+  const _extraClass = typeof extraClass !== 'undefined' ? ' ' + extraClass : '';
+-%>
+<section class="card<%= _extraClass %>">
+  <% if (_title) { %><h3 class="card-title"><%= _title %></h3><% } %>
+  <% if (_body) { %><div class="card-body"><%- _body %></div><% } %>
+  <% if (_actions) { %><div class="card-actions"><%- _actions %></div><% } %>
+  <% if (typeof slot !== 'undefined') { %><%- slot %><% } %>
+</section>

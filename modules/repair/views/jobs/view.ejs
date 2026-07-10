@@ -1,0 +1,380 @@
+<%- include('../../../../views/partials/header') %>
+
+<div class="container">
+  <header class="page-header">
+    <div class="page-header-row">
+      <div>
+        <h2 class="page-title">
+          ใบรับซ่อม <%= detail.job.job_no %>
+          <% if (detail.job.status_label) { %>
+            <span class="badge badge-<%= detail.job.status_color || 'default' %>" style="margin-left: 0.5rem;"><%= detail.job.status_label %></span>
+          <% } %>
+        </h2>
+        <p class="page-subtitle">
+          ลูกค้า: <%= detail.job.customer_name || '-' %>
+          <% if (detail.job.customer_phone) { %>
+            · <%= detail.job.customer_phone %>
+          <% } %>
+        </p>
+      </div>
+      <div class="page-header-actions">
+        <a href="/repair/jobs" class="btn btn-ghost">← รายการ</a>
+        <a href="/repair/jobs/<%= detail.job.id %>/slip" class="btn btn-ghost" target="_blank">🖨 พิมพ์ใบ</a>
+        <a href="/repair/jobs/<%= detail.job.id %>/edit" class="btn btn-primary">แก้ไข</a>
+      </div>
+    </div>
+  </header>
+
+  <%# ===== Flash messages ===== %>
+  <% if (typeof query !== 'undefined' && query.updated) { %>
+    <div class="alert alert-success">อัปเดตเรียบร้อย</div>
+  <% } %>
+  <% if (typeof query !== 'undefined' && query.error) { %>
+    <div class="alert alert-error"><%= query.error %></div>
+  <% } %>
+
+  <%# ===== Grid: ข้อมูล + การจัดการ ===== %>
+  <div class="job-view-grid">
+
+    <%# ---- คอลัมน์ซ้าย: ข้อมูลงาน ---- %>
+    <div class="job-view-main">
+      <section class="card">
+        <h3 class="card-title">ข้อมูลอุปกรณ์</h3>
+        <dl class="info-list">
+          <div class="info-row">
+            <dt>ยี่ห้อ/รุ่น</dt>
+            <dd><%= detail.job.brand || '-' %> <%= detail.job.model || '' %></dd>
+          </div>
+          <% if (detail.job.color) { %>
+            <div class="info-row">
+              <dt>สี</dt>
+              <dd><%= detail.job.color %></dd>
+            </div>
+          <% } %>
+          <% if (detail.job.imei) { %>
+            <div class="info-row">
+              <dt>IMEI</dt>
+              <dd><code><%= detail.job.imei %></code></dd>
+            </div>
+          <% } %>
+          <% if (detail.job.device_password) { %>
+            <div class="info-row">
+              <dt>รหัสเครื่อง</dt>
+              <dd><code><%= detail.job.device_password %></code></dd>
+            </div>
+          <% } %>
+          <div class="info-row">
+            <dt>อาการเสีย</dt>
+            <dd><%= detail.job.problem %></dd>
+          </div>
+          <% if (detail.job.accessories) { %>
+            <div class="info-row">
+              <dt>อุปกรณ์ที่นำมา</dt>
+              <dd><%= detail.job.accessories %></dd>
+            </div>
+          <% } %>
+          <% if (detail.job.note) { %>
+            <div class="info-row">
+              <dt>หมายเหตุ</dt>
+              <dd><%= detail.job.note %></dd>
+            </div>
+          <% } %>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">ราคา & กำหนดการ</h3>
+        <dl class="info-list">
+          <div class="info-row">
+            <dt>ราคาประเมิน</dt>
+            <dd>
+              <% if (detail.job.estimated_price > 0) { %>
+                <strong><%= detail.job.estimated_price.toLocaleString() %></strong> บาท
+              <% } else { %>-<% } %>
+            </dd>
+          </div>
+          <div class="info-row">
+            <dt>ราคาสุทธิ</dt>
+            <dd>
+              <% if (detail.job.final_price > 0) { %>
+                <strong class="text-success"><%= detail.job.final_price.toLocaleString() %></strong> บาท
+              <% } else { %>-<% } %>
+            </dd>
+          </div>
+          <div class="info-row">
+            <dt>วันที่รับ</dt>
+            <dd><%= detail.job.received_at ? new Date(detail.job.received_at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : '-' %></dd>
+          </div>
+          <% if (detail.job.promised_at) { %>
+            <div class="info-row">
+              <dt>นัดส่งคืน</dt>
+              <dd><%= new Date(detail.job.promised_at).toLocaleDateString('th-TH') %></dd>
+            </div>
+          <% } %>
+          <% if (detail.job.completed_at) { %>
+            <div class="info-row">
+              <dt>ซ่อมเสร็จเมื่อ</dt>
+              <dd><%= new Date(detail.job.completed_at).toLocaleString('th-TH') %></dd>
+            </div>
+          <% } %>
+          <% if (detail.job.delivered_at) { %>
+            <div class="info-row">
+              <dt>ส่งมอบเมื่อ</dt>
+              <dd><%= new Date(detail.job.delivered_at).toLocaleString('th-TH') %></dd>
+            </div>
+          <% } %>
+          <% if (detail.job.technician) { %>
+            <div class="info-row">
+              <dt>ช่างผู้รับผิดชอบ</dt>
+              <dd><%= detail.job.technician %></dd>
+            </div>
+          <% } %>
+        </dl>
+      </section>
+
+      <%# ---- รูปภาพ ---- %>
+      <section class="card">
+        <h3 class="card-title">รูปภาพ (<%= detail.photos.length %>)</h3>
+
+        <% if (detail.photos.length > 0) { %>
+          <div class="photo-grid">
+            <% detail.photos.forEach(function(p) { %>
+              <div class="photo-thumb">
+                <a href="<%= p.file_path %>" target="_blank">
+                  <img src="<%= p.file_path %>" alt="<%= p.caption || p.photo_type %>" />
+                </a>
+                <div class="photo-thumb-meta">
+                  <span class="badge badge-<%= p.photo_type === 'after' ? 'success' : (p.photo_type === 'before' ? 'info' : 'default') %>">
+                    <%= p.photo_type === 'before' ? 'ก่อนซ่อม' : (p.photo_type === 'after' ? 'หลังซ่อม' : 'อื่นๆ') %>
+                  </span>
+                  <% if (p.caption) { %><small><%= p.caption %></small><% } %>
+                  <form action="/repair/jobs/<%= detail.job.id %>/photos/<%= p.id %>/delete" method="post" style="display:inline;" onsubmit="return confirm('ลบรูปนี้?');">
+                    <button type="submit" class="btn btn-ghost btn-sm" style="color:red;">ลบ</button>
+                  </form>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <p class="text-muted">ยังไม่มีรูปภาพ</p>
+        <% } %>
+
+        <%# ฟอร์มอัปโหลด %>
+        <form action="/repair/jobs/<%= detail.job.id %>/photos" method="post" enctype="multipart/form-data" class="photo-upload">
+          <div class="form-grid form-grid-3">
+            <div class="form-group">
+              <label for="photo" class="form-label">เลือกรูป</label>
+              <input type="file" id="photo" name="photo" accept="image/*" capture="environment" required class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="photo_type" class="form-label">ประเภท</label>
+              <select id="photo_type" name="photo_type" class="form-input form-select">
+                <option value="before">ก่อนซ่อม</option>
+                <option value="after">หลังซ่อม</option>
+                <option value="other">อื่นๆ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="caption" class="form-label">คำอธิบาย</label>
+              <input type="text" id="caption" name="caption" class="form-input" placeholder="เช่น รอยร้าวด้านหลัง" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">อัปโหลดรูป</button>
+        </form>
+      </section>
+
+      <%# ---- ประวัติการเปลี่ยนสถานะ ---- %>
+      <section class="card">
+        <h3 class="card-title">ประวัติการเปลี่ยนสถานะ (<%= detail.statusLogs.length %>)</h3>
+        <% if (detail.statusLogs.length === 0) { %>
+          <p class="text-muted">ยังไม่มีประวัติ</p>
+        <% } else { %>
+          <ol class="timeline">
+            <% detail.statusLogs.forEach(function(log) { %>
+              <li class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <strong>
+                    <% if (log.from_status) { %>
+                      <%= log.from_status %>
+                    <% } %> → <%= log.to_status %>
+                  </strong>
+                  <small class="text-muted">
+                    <%= new Date(log.changed_at).toLocaleString('th-TH') %>
+                    <% if (log.changed_by_username) { %>
+                      · โดย <%= log.changed_by_full_name || log.changed_by_username %>
+                    <% } %>
+                  </small>
+                  <% if (log.note) { %><p><%= log.note %></p><% } %>
+                </div>
+              </li>
+            <% }); %>
+          </ol>
+        <% } %>
+      </section>
+    </div>
+
+    <%# ---- คอลัมน์ขวา: การจัดการ + ลูกค้า ---- %>
+    <aside class="job-view-side">
+
+      <%# ===== เปลี่ยนสถานะ ===== %>
+      <section class="card">
+        <h3 class="card-title">เปลี่ยนสถานะ</h3>
+        <% if (detail.job.status_is_terminal) { %>
+          <p class="text-muted">งานนี้จบสถานะแล้ว ไม่สามารถเปลี่ยนได้</p>
+        <% } else { %>
+          <form action="/repair/jobs/<%= detail.job.id %>/status" method="post" class="status-form">
+            <div class="form-group">
+              <label for="status" class="form-label">สถานะใหม่</label>
+              <select id="status" name="status" class="form-input form-select" required>
+                <% statuses.forEach(function(s) { %>
+                  <% if (s.code !== detail.job.status_code) { %>
+                    <option value="<%= s.code %>"><%= s.label %></option>
+                  <% } %>
+                <% }); %>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="note" class="form-label">หมายเหตุ (ไม่บังคับ)</label>
+              <textarea id="note" name="note" class="form-input" rows="2" placeholder="เช่น ส่งอะไหล่ถึง 15/07"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">เปลี่ยนสถานะ</button>
+          </form>
+        <% } %>
+      </section>
+
+      <%# ===== ลูกค้า ===== %>
+      <section class="card">
+        <h3 class="card-title">ลูกค้า</h3>
+        <p><strong><%= detail.job.customer_name %></strong></p>
+        <p>📞 <a href="tel:<%= detail.job.customer_phone %>"><%= detail.job.customer_phone %></a></p>
+        <% if (detail.job.customer_phone2) { %>
+          <p>📞 <a href="tel:<%= detail.job.customer_phone2 %>"><%= detail.job.customer_phone2 %></a></p>
+        <% } %>
+        <% if (detail.job.customer_line_id) { %>
+          <p>💬 Line: <%= detail.job.customer_line_id %></p>
+        <% } %>
+        <a href="/repair/customers/<%= detail.job.customer_id %>" class="btn btn-ghost btn-block">ดูประวัติลูกค้า</a>
+      </section>
+
+      <%# ===== ลิงก์ติดตาม ===== %>
+      <section class="card">
+        <h3 class="card-title">ลิงก์ติดตาม (สำหรับลูกค้า)</h3>
+        <p class="form-hint">ส่งลิงก์นี้ให้ลูกค้าเพื่อติดตามสถานะงาน (ไม่ต้องล็อกอิน)</p>
+        <code class="track-url" onclick="navigator.clipboard.writeText('<%= trackUrl %>'); this.classList.add('copied'); setTimeout(() => this.classList.remove('copied'), 1200);" title="คลิกเพื่อคัดลอก"><%= trackUrl %></code>
+        <button type="button" class="btn btn-ghost btn-block" onclick="navigator.clipboard.writeText('<%= trackUrl %>').then(() => this.textContent = '✓ คัดลอกแล้ว').then(() => setTimeout(() => this.textContent = '📋 คัดลอก', 1500));">📋 คัดลอก</button>
+      </section>
+
+      <%# ===== ลบ ===== %>
+      <section class="card">
+        <h3 class="card-title danger">ลบใบรับซ่อม</h3>
+        <p class="text-muted">การลบไม่สามารถยกเลิกได้ — แนะนำให้เปลี่ยนสถานะเป็น "ยกเลิก" แทน</p>
+        <form action="/repair/jobs/<%= detail.job.id %>/delete" method="post" onsubmit="return confirm('ยืนยันการลบใบรับซ่อม <%= detail.job.job_no %> ?');">
+          <button type="submit" class="btn btn-danger btn-block">ลบใบรับซ่อม</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<style>
+  .job-view-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 1024px) {
+    .job-view-grid {
+      grid-template-columns: 1fr 320px;
+    }
+  }
+  .page-header-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .track-url {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    margin-bottom: 0.5rem;
+    background: var(--color-bg-secondary, #f1f5f9);
+    color: var(--color-text, #0f172a);
+    border: 1px solid var(--color-border, #e2e8f0);
+    border-radius: var(--radius-md, 0.5rem);
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    word-break: break-all;
+    cursor: pointer;
+    transition: background 0.15s;
+    user-select: all;
+  }
+  .track-url:hover {
+    background: var(--color-primary-light, #e0f2fe);
+  }
+  .track-url.copied {
+    background: #d1fae5;
+    color: #065f46;
+  }
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .photo-thumb {
+    position: relative;
+    border: 1px solid var(--color-border, #e2e8f0);
+    border-radius: var(--radius-md, 0.5rem);
+    overflow: hidden;
+  }
+  .photo-thumb img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+  }
+  .photo-thumb-meta {
+    padding: 0.25rem 0.5rem;
+    background: var(--color-bg-secondary, #f8fafc);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+  }
+  .timeline {
+    list-style: none;
+    padding-left: 0;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.5rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: var(--color-border, #e2e8f0);
+  }
+  .timeline-item {
+    position: relative;
+    padding-left: 1.5rem;
+    padding-bottom: 1rem;
+  }
+  .timeline-dot {
+    position: absolute;
+    left: 0.2rem;
+    top: 0.3rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-primary, #0ea5e9);
+  }
+  .timeline-content small {
+    display: block;
+    margin-top: 0.25rem;
+  }
+</style>
+
+<%- include('../../../../views/partials/footer') %>

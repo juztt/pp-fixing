@@ -1,0 +1,47 @@
+<%# Sidebar — แสดงเฉพาะเมื่อ login แล้ว
+     เมนูถูกสร้างจาก config/menu.js และกรองตาม permission ใน middleware
+-%>
+<% if (locals.currentUser && locals.sidebarMenu && locals.sidebarMenu.length > 0) { %>
+<aside class="sidebar" data-sidebar>
+  <div class="sidebar-header">
+    <a href="/dashboard" class="sidebar-brand">
+      <span class="sidebar-brand-icon" aria-hidden="true"><%= (locals.appName || 'P').charAt(0) %></span>
+      <span class="sidebar-brand-text"><%= locals.appName || 'PP Fixing' %></span>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav" aria-label="เมนูหลัก">
+    <ul class="sidebar-menu">
+      <% locals.sidebarMenu.forEach(function(item) { %>
+        <% if (item.divider) { %>
+          <li class="sidebar-menu-divider" role="separator"></li>
+        <% } else { %>
+          <li class="sidebar-menu-item">
+            <a
+              href="<%= item.route || '#' %>"
+              class="sidebar-menu-link <%= item.isActive ? 'is-active' : '' %>"
+            >
+              <% if (item.icon) { %>
+                <span class="sidebar-menu-icon" aria-hidden="true" data-icon="<%= item.icon %>"></span>
+              <% } %>
+              <span class="sidebar-menu-label"><%= item.title %></span>
+            </a>
+          </li>
+        <% } %>
+      <% }); %>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar" aria-hidden="true">
+        <%= (locals.currentUser.full_name || locals.currentUser.username || '?').charAt(0).toUpperCase() %>
+      </div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name"><%= locals.currentUser.full_name || locals.currentUser.username %></div>
+        <div class="sidebar-user-role"><%= locals.currentUser.role %></div>
+      </div>
+    </div>
+  </div>
+</aside>
+<% } %>
